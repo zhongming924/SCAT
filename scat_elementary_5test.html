@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCAT Elementary — Verbal Analogy Practice Tests</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#1c2333; --muted:#6b7488;
+    --line:#e3e7f0; --brand:#3f5efb; --brand-soft:#eef1ff;
+    --ok:#128a5b; --ok-bg:#e6f7ef; --bad:#c62f42; --bad-bg:#fdecee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+
+  /* ---------- Table of contents ---------- */
+  .toc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;
+            display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .toc-main{flex:1 1 260px;min-width:0;cursor:pointer}
+  .toc-title{font-size:17px;font-weight:650;margin-bottom:8px}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .25s}
+  .toc-stats{font-size:13px;color:var(--muted);margin-top:7px}
+  .pct{font-size:26px;font-weight:700;min-width:78px;text-align:right}
+  .pct small{font-size:13px;font-weight:600;color:var(--muted)}
+
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);
+         padding:8px 14px;transition:background .15s,border-color .15s}
+  button:hover{background:#f7f8fc}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-primary:hover{background:#3450e0}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed}
+  .btn-reset{color:var(--bad);border-color:#f1c9cf}
+  .btn-reset:hover{background:var(--bad-bg)}
+
+  /* ---------- Question page ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .topbar .grow{flex:1}
+  .crumb{font-size:13px;color:var(--muted)}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 24px}
+  .qnum{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .stem{font-size:28px;font-weight:700;letter-spacing:.02em;margin-bottom:6px;word-break:break-word}
+  .hint{font-size:14px;color:var(--muted);margin-bottom:22px}
+
+  .opt{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;
+       border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
+  .opt:hover:not(:disabled){border-color:#c3cbe4;background:#fafbff}
+  .opt:disabled{cursor:default}
+  .radio{flex:0 0 22px;width:22px;height:22px;border:2px solid #c3cbe4;border-radius:50%;position:relative}
+  .opt .letter{flex:0 0 auto;font-weight:700;color:var(--muted);width:18px}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.correct .radio{border-color:var(--ok);background:var(--ok)}
+  .opt.correct .radio::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+       border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .radio{border-color:var(--bad);background:var(--bad)}
+  .opt.wrong .radio::after{content:"\00d7";position:absolute;inset:0;color:#fff;font-size:16px;line-height:18px;text-align:center}
+
+  .verdict{margin-top:18px;padding:14px 16px;border-radius:12px;font-size:16px;font-weight:600;display:none}
+  .verdict.show{display:block}
+  .verdict.good{background:var(--ok-bg);color:var(--ok)}
+  .verdict.bad{background:var(--bad-bg);color:var(--bad)}
+  .verdict .note{display:block;font-weight:500;font-size:14px;margin-top:6px;color:var(--ink);opacity:.85}
+
+  .nav{display:flex;gap:10px;align-items:center;margin-top:22px}
+  .nav .grow{flex:1;text-align:center;font-size:14px;color:var(--muted)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TOC ============ -->
+  <div id="tocView">
+    <h1>SCAT Elementary — Verbal Analogy Practice</h1>
+    <div class="sub">5 sections &middot; 55 questions each &middot; 275 total &middot; new words, SCAT Elementary level</div>
+    <div id="tocList"></div>
+    <div style="margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="pct" id="grandPct" style="text-align:left">0%</div>
+      <div class="crumb" id="grandInfo"></div>
+      <div style="flex:1"></div>
+      <button class="btn-reset" onclick="resetAll()">Reset all sections</button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div id="quizView" class="hidden">
+    <div class="topbar">
+      <button onclick="goToc()">&larr; Contents</button>
+      <div class="grow crumb" id="crumb"></div>
+      <button class="btn-reset" onclick="resetCurrent()">Reset this section</button>
+    </div>
+    <div class="bar" style="margin-bottom:18px"><i id="qbar" style="width:0%"></i></div>
+    <div class="qcard">
+      <div class="qnum" id="qnum"></div>
+      <div class="stem" id="stem"></div>
+      <div class="hint">Which pair below shows the same relationship?</div>
+      <div id="opts"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="nav">
+      <button id="prevBtn" onclick="move(-1)">&larr; Previous</button>
+      <div class="grow" id="navInfo"></div>
+      <button id="nextBtn" class="btn-primary" onclick="move(1)">Next &rarr;</button>
+    </div>
+  </div>
+
+</div>
+<script>
+const DATA = [{"id": 1, "title": "SCAT Elementary Test 1", "questions": [{"n": 1, "stem": "DUCKLING : DUCK", "options": ["feather : wing", "beak : yellow", "kit : fox", "pond : swim"], "answer": 2}, {"n": 2, "stem": "SNAKE : HISS", "options": ["fur : soft", "rabbit : burrow", "donkey : bray", "tail : long"], "answer": 2}, {"n": 3, "stem": "SHOVEL : DIG", "options": ["saw : cut", "handle : wooden", "nail : wood", "garden : soil"], "answer": 0}, {"n": 4, "stem": "STURDY : STRONG", "options": ["tall : short", "weary : tired", "rope : thick", "build : house"], "answer": 1}, {"n": 5, "stem": "ARRIVE : DEPART", "options": ["train : station", "remember : forget", "early : morning", "travel : journey"], "answer": 1}, {"n": 6, "stem": "WINDOW : GLASS", "options": ["tire : rubber", "curtain : hang", "clear : see", "house : window"], "answer": 0}, {"n": 7, "stem": "RABBIT : WARREN", "options": ["wasp : nest", "hop : fast", "carrot : garden", "ear : long"], "answer": 0}, {"n": 8, "stem": "BUNCH : GRAPES", "options": ["vine : fruit", "basket : carry", "deck : cards", "purple : color"], "answer": 2}, {"n": 9, "stem": "HONEY : SWEET", "options": ["spread : toast", "bee : hive", "jar : glass", "lemon : sour"], "answer": 3}, {"n": 10, "stem": "PILOT : FLY", "options": ["plane : wing", "airport : busy", "singer : sing", "uniform : blue"], "answer": 2}, {"n": 11, "stem": "RUNG : LADDER", "options": ["paint : wall", "tall : reach", "climb : high", "step : staircase"], "answer": 3}, {"n": 12, "stem": "UMBRELLA : RAIN", "options": ["wet : dry", "sunscreen : sunburn", "handle : hold", "cloud : gray"], "answer": 1}, {"n": 13, "stem": "MINER : COAL", "options": ["fisherman : fish", "deep : ground", "helmet : light", "tunnel : dark"], "answer": 0}, {"n": 14, "stem": "BRIEF : SHORT", "options": ["minute : hour", "vast : huge", "quick : slow", "long : story"], "answer": 1}, {"n": 15, "stem": "WILD : TAME", "options": ["rough : smooth", "lion : cage", "animal : pet", "forest : trees"], "answer": 0}, {"n": 16, "stem": "CANDLE : WAX", "options": ["coin : metal", "melt : heat", "flame : bright", "wick : burn"], "answer": 0}, {"n": 17, "stem": "BLADE : KNIFE", "options": ["bristle : brush", "kitchen : drawer", "cut : sharp", "handle : hold"], "answer": 0}, {"n": 18, "stem": "SIP : GULP", "options": ["thirsty : dry", "drink : water", "straw : cup", "tap : pound"], "answer": 3}, {"n": 19, "stem": "FARMER : PLOW", "options": ["field : corn", "barn : red", "painter : brush", "harvest : autumn"], "answer": 2}, {"n": 20, "stem": "LETTUCE : VEGETABLE", "options": ["salad : bowl", "green : leaf", "grow : garden", "ruby : gem"], "answer": 3}, {"n": 21, "stem": "MAGNET : ATTRACT", "options": ["strong : weak", "north : south", "sponge : absorb", "iron : metal"], "answer": 2}, {"n": 22, "stem": "THIRSTY : DRINK", "options": ["tired : sleep", "hot : summer", "water : cold", "glass : full"], "answer": 0}, {"n": 23, "stem": "LINK : CHAIN", "options": ["frame : wood", "glass : clear", "open : shut", "pane : window"], "answer": 3}, {"n": 24, "stem": "ACCEPT : REFUSE", "options": ["capture : release", "offer : help", "give : gift", "agree : nod"], "answer": 0}, {"n": 25, "stem": "NURSE : PATIENT", "options": ["teacher : student", "medicine : bottle", "hospital : bed", "care : kind"], "answer": 0}, {"n": 26, "stem": "SILK : SMOOTH", "options": ["worm : thread", "sandpaper : rough", "dress : fancy", "soft : touch"], "answer": 1}, {"n": 27, "stem": "LITTER : KITTENS", "options": ["small : young", "basket : warm", "pack : wolves", "mother : cat"], "answer": 2}, {"n": 28, "stem": "HALT : STOP", "options": ["seize : grab", "begin : end", "walk : road", "red : light"], "answer": 0}, {"n": 29, "stem": "ENVELOPE : LETTER", "options": ["mail : send", "wallet : money", "paper : thin", "stamp : corner"], "answer": 1}, {"n": 30, "stem": "TURKEY : GOBBLE", "options": ["monkey : chatter", "feather : brown", "farm : barn", "november : holiday"], "answer": 0}, {"n": 31, "stem": "PEBBLE : BOULDER", "options": ["beach : sand", "hill : mountain", "throw : water", "stone : hard"], "answer": 1}, {"n": 32, "stem": "ARCHER : BOW", "options": ["aim : steady", "drummer : drum", "target : arrow", "forest : hunt"], "answer": 1}, {"n": 33, "stem": "VACANT : EMPTY", "options": ["full : bowl", "room : large", "house : sale", "entire : whole"], "answer": 3}, {"n": 34, "stem": "CRUMB : COOKIE", "options": ["plate : table", "sweet : sugar", "bite : eat", "sliver : glass"], "answer": 3}, {"n": 35, "stem": "SPEEDOMETER : SPEED", "options": ["fast : slow", "dashboard : car", "calendar : dates", "needle : point"], "answer": 2}, {"n": 36, "stem": "GIRAFFE : TALL", "options": ["turtle : slow", "elephant : gray", "mouse : cheese", "zoo : animals"], "answer": 0}, {"n": 37, "stem": "CHOIR : SINGERS", "options": ["song : music", "orchestra : musicians", "loud : voice", "church : sunday"], "answer": 1}, {"n": 38, "stem": "MEND : REPAIR", "options": ["needle : thread", "choose : select", "break : fix", "tear : cloth"], "answer": 1}, {"n": 39, "stem": "PLUMBER : PIPES", "options": ["water : leak", "wrench : tool", "sink : kitchen", "dentist : teeth"], "answer": 3}, {"n": 40, "stem": "FEATHER : LIGHT", "options": ["bird : fly", "wing : feather", "pillow : soft", "diamond : hard"], "answer": 3}, {"n": 41, "stem": "NARROW : WIDE", "options": ["road : long", "path : trail", "street : busy", "shallow : deep"], "answer": 3}, {"n": 42, "stem": "JAR : JAM", "options": ["shelf : pantry", "crate : cargo", "sweet : fruit", "lid : tight"], "answer": 1}, {"n": 43, "stem": "SWIMMER : POOL", "options": ["race : fast", "actor : stage", "water : wet", "goggles : eyes"], "answer": 1}, {"n": 44, "stem": "GRIN : SMILE", "options": ["yell : shout", "frown : sad", "teeth : white", "laugh : joke"], "answer": 0}, {"n": 45, "stem": "SPONGE : SOAK", "options": ["water : spill", "hole : small", "kitchen : clean", "towel : dry"], "answer": 3}, {"n": 46, "stem": "SPROUT : BEAN", "options": ["shade : tree", "seed : soil", "cub : bear", "squirrel : bury"], "answer": 2}, {"n": 47, "stem": "SELDOM : RARELY", "options": ["often : always", "frequently : often", "daily : weekly", "never : ever"], "answer": 1}, {"n": 48, "stem": "LIFEGUARD : BEACH", "options": ["whistle : loud", "swim : safe", "librarian : library", "tower : high"], "answer": 2}, {"n": 49, "stem": "SCARF : NECK", "options": ["wear : clothing", "wool : warm", "mitten : hand", "winter : cold"], "answer": 2}, {"n": 50, "stem": "COPPER : METAL", "options": ["penny : shiny", "wire : bend", "coin : round", "pine : wood"], "answer": 3}, {"n": 51, "stem": "BRIDGE : CROSS", "options": ["road : long", "tunnel : dark", "ladder : climb", "river : water"], "answer": 2}, {"n": 52, "stem": "TAILOR : SUIT", "options": ["needle : sharp", "measure : fit", "potter : bowl", "cloth : cotton"], "answer": 2}, {"n": 53, "stem": "STALE : FRESH", "options": ["bread : loaf", "old : new", "crumb : bite", "bakery : morning"], "answer": 1}, {"n": 54, "stem": "CLAW : CRAB", "options": ["sand : beach", "ocean : deep", "pincer : lobster", "shell : hard"], "answer": 2}, {"n": 55, "stem": "WEALTHY : POOR", "options": ["money : bank", "save : money", "rich : gold", "innocent : guilty"], "answer": 3}]}, {"id": 2, "title": "SCAT Elementary Test 2", "questions": [{"n": 1, "stem": "CHALK : TEACHER", "options": ["paintbrush : painter", "board : green", "canvas : frame", "art : gallery"], "answer": 0}, {"n": 2, "stem": "DOLPHIN : OCEAN", "options": ["tail : fin", "camel : desert", "fish : scale", "swim : fast"], "answer": 1}, {"n": 3, "stem": "LOUD : DEAFENING", "options": ["noise : ear", "sound : wave", "quiet : room", "bright : blinding"], "answer": 3}, {"n": 4, "stem": "LID : JAR", "options": ["open : close", "glass : water", "cap : bottle", "kitchen : shelf"], "answer": 2}, {"n": 5, "stem": "GRAPE : VINE", "options": ["fruit : sweet", "juice : glass", "purple : color", "apple : tree"], "answer": 3}, {"n": 6, "stem": "DENTIST : TEETH", "options": ["smile : bright", "drill : loud", "barber : hair", "office : chair"], "answer": 2}, {"n": 7, "stem": "TIGER : STRIPES", "options": ["jungle : green", "claw : sharp", "leopard : spots", "zoo : cage"], "answer": 2}, {"n": 8, "stem": "SHIVER : COLD", "options": ["sweat : heat", "teeth : chatter", "winter : snow", "blanket : warm"], "answer": 0}, {"n": 9, "stem": "WORD : SENTENCE", "options": ["book : shelf", "letter : mail", "speak : loud", "brick : wall"], "answer": 3}, {"n": 10, "stem": "CANOE : PADDLE", "options": ["boat : float", "wood : light", "river : water", "bicycle : pedal"], "answer": 3}, {"n": 11, "stem": "GENTLE : ROUGH", "options": ["kind : nice", "pet : animal", "touch : feel", "soft : hard"], "answer": 3}, {"n": 12, "stem": "BEAK : PARROT", "options": ["cage : bird", "feather : soft", "hoof : deer", "seed : eat"], "answer": 2}, {"n": 13, "stem": "WHEAT : FLOUR", "options": ["bread : loaf", "farmer : grain", "field : golden", "tree : lumber"], "answer": 3}, {"n": 14, "stem": "GIGGLE : HOWL", "options": ["shout : voice", "jog : sprint", "smile : happy", "cry : sad"], "answer": 1}, {"n": 15, "stem": "STABLE : HORSES", "options": ["ride : saddle", "barn : red", "hay : eat", "kennel : dogs"], "answer": 3}, {"n": 16, "stem": "SLIPPERY : ICE", "options": ["wet : rain", "slide : fall", "cold : winter", "sticky : glue"], "answer": 3}, {"n": 17, "stem": "REFRIGERATOR : COLD", "options": ["door : shut", "kitchen : food", "oven : hot", "milk : fresh"], "answer": 2}, {"n": 18, "stem": "NOISY : SILENT", "options": ["loud : sound", "street : traffic", "crowded : empty", "busy : work"], "answer": 2}, {"n": 19, "stem": "CARPET : FLOOR", "options": ["rug : soft", "wallpaper : wall", "clean : vacuum", "room : house"], "answer": 1}, {"n": 20, "stem": "LADYBUG : INSECT", "options": ["salmon : fish", "garden : leaf", "wing : fly", "spot : red"], "answer": 0}, {"n": 21, "stem": "CROWN : KING", "options": ["garden : soil", "gold : shiny", "castle : stone", "badge : sheriff"], "answer": 3}, {"n": 22, "stem": "STIR : SPOON", "options": ["soup : pot", "hot : stove", "sweep : broom", "cook : dinner"], "answer": 2}, {"n": 23, "stem": "DAWN : DUSK", "options": ["sky : orange", "morning : early", "sunrise : sunset", "clock : hour"], "answer": 2}, {"n": 24, "stem": "ATHLETE : TRAIN", "options": ["gym : weights", "scholar : study", "medal : gold", "coach : whistle"], "answer": 1}, {"n": 25, "stem": "POCKET : JACKET", "options": ["coin : money", "sew : thread", "drawer : desk", "warm : winter"], "answer": 2}, {"n": 26, "stem": "BLOOM : WILT", "options": ["rise : sink", "spring : season", "flower : petal", "garden : water"], "answer": 0}, {"n": 27, "stem": "CHAIN : LINK", "options": ["fence : yard", "lock : gate", "necklace : bead", "metal : strong"], "answer": 2}, {"n": 28, "stem": "MUFFIN : BAKERY", "options": ["steak : butcher", "flour : sugar", "breakfast : morning", "oven : warm"], "answer": 0}, {"n": 29, "stem": "SANDAL : SUMMER", "options": ["boot : winter", "strap : leather", "beach : sand", "shoe : foot"], "answer": 0}, {"n": 30, "stem": "GRUMPY : CHEERFUL", "options": ["mood : feeling", "sour : sweet", "angry : mad", "smile : laugh"], "answer": 1}, {"n": 31, "stem": "SHELL : TURTLE", "options": ["armor : knight", "green : color", "slow : steady", "pond : swim"], "answer": 0}, {"n": 32, "stem": "ANTLER : MOOSE", "options": ["forest : trees", "horn : loud", "tusk : walrus", "shed : winter"], "answer": 2}, {"n": 33, "stem": "PARAGRAPH : ESSAY", "options": ["page : number", "scene : movie", "word : spell", "writer : desk"], "answer": 1}, {"n": 34, "stem": "GALLOP : TROT", "options": ["run : legs", "horse : race", "sprint : jog", "fast : slow"], "answer": 2}, {"n": 35, "stem": "GOGGLES : SWIMMER", "options": ["pool : water", "rubber : strap", "eyes : see", "apron : chef"], "answer": 3}, {"n": 36, "stem": "LEASH : DOG", "options": ["reins : horse", "collar : neck", "bark : loud", "walk : park"], "answer": 0}, {"n": 37, "stem": "VAULT : BANK", "options": ["money : coin", "cage : zoo", "thick : door", "guard : uniform"], "answer": 1}, {"n": 38, "stem": "CLUMSY : GRACEFUL", "options": ["slip : fall", "dancer : stage", "awkward : trip", "heavy : light"], "answer": 3}, {"n": 39, "stem": "KNEAD : DOUGH", "options": ["baker : apron", "whittle : wood", "bake : bread", "flour : white"], "answer": 1}, {"n": 40, "stem": "LIZARD : REPTILE", "options": ["frog : amphibian", "desert : sand", "scale : dry", "tail : drop"], "answer": 0}, {"n": 41, "stem": "ATTIC : BASEMENT", "options": ["roof : floor", "stair : climb", "dust : old", "storage : box"], "answer": 0}, {"n": 42, "stem": "PORT : SHIP", "options": ["airport : airplane", "dock : wood", "sailor : rope", "sea : salt"], "answer": 0}, {"n": 43, "stem": "BRISTLE : BROOM", "options": ["handle : long", "tooth : comb", "dust : floor", "clean : sweep"], "answer": 1}, {"n": 44, "stem": "SLICE : LOAF", "options": ["wedge : pie", "knife : sharp", "eat : hungry", "bread : warm"], "answer": 0}, {"n": 45, "stem": "SUMMIT : MOUNTAIN", "options": ["climb : rope", "snow : cold", "treetop : tree", "hike : trail"], "answer": 2}, {"n": 46, "stem": "CACTUS : SPINES", "options": ["desert : dry", "rose : thorns", "green : plant", "water : store"], "answer": 1}, {"n": 47, "stem": "HERO : COWARD", "options": ["story : book", "giant : dwarf", "medal : award", "brave : bold"], "answer": 1}, {"n": 48, "stem": "DRIP : POUR", "options": ["rain : cloud", "slow : fast", "faucet : water", "whisper : shout"], "answer": 3}, {"n": 49, "stem": "PILLAR : TEMPLE", "options": ["post : fence", "roof : tall", "ancient : old", "marble : white"], "answer": 0}, {"n": 50, "stem": "SHRUB : BUSH", "options": ["couch : sofa", "pond : puddle", "leaf : green", "tree : tall"], "answer": 0}, {"n": 51, "stem": "HATCH : EGG", "options": ["nest : bird", "sprout : seed", "shell : crack", "chick : yellow"], "answer": 1}, {"n": 52, "stem": "PAWS : BEAR", "options": ["claw : sharp", "hooves : goat", "cave : sleep", "honey : eat"], "answer": 1}, {"n": 53, "stem": "SPARKLE : DIAMOND", "options": ["hard : stone", "ring : finger", "glitter : star", "shine : mirror"], "answer": 2}, {"n": 54, "stem": "SKETCH : PAINTING", "options": ["pencil : pen", "write : letter", "paper : white", "draft : essay"], "answer": 3}, {"n": 55, "stem": "HIBERNATE : WINTER", "options": ["bear : cave", "migrate : autumn", "cold : snow", "sleep : long"], "answer": 1}]}, {"id": 3, "title": "SCAT Elementary Test 3", "questions": [{"n": 1, "stem": "SPARROW : BIRD", "options": ["sing : morning", "nest : twig", "trout : fish", "feather : light"], "answer": 2}, {"n": 2, "stem": "MITTEN : HAND", "options": ["winter : snow", "sock : foot", "wool : warm", "pair : two"], "answer": 1}, {"n": 3, "stem": "BOIL : SIMMER", "options": ["pot : stove", "water : steam", "cook : soup", "roar : whisper"], "answer": 3}, {"n": 4, "stem": "PLANET : SOLAR SYSTEM", "options": ["orbit : circle", "state : country", "moon : crater", "space : dark"], "answer": 1}, {"n": 5, "stem": "JANITOR : MOP", "options": ["hallway : clean", "bucket : water", "gardener : rake", "nurse : care"], "answer": 2}, {"n": 6, "stem": "SQUEEZE : LEMON", "options": ["hand : grip", "sour : taste", "wring : towel", "glass : juice"], "answer": 2}, {"n": 7, "stem": "SANDPAPER : ROUGH", "options": ["rub : polish", "wood : smooth", "velvet : soft", "grit : coarse"], "answer": 2}, {"n": 8, "stem": "COOP : CHICKENS", "options": ["hutch : rabbits", "farm : morning", "feather : down", "egg : nest"], "answer": 0}, {"n": 9, "stem": "SCARLET : RED", "options": ["navy : blue", "paint : wall", "bright : color", "flag : cloth"], "answer": 0}, {"n": 10, "stem": "HUMP : CAMEL", "options": ["sand : dune", "water : store", "desert : dry", "pouch : kangaroo"], "answer": 3}, {"n": 11, "stem": "HARVEST : CROPS", "options": ["barn : storage", "mine : ore", "farmer : tractor", "autumn : field"], "answer": 1}, {"n": 12, "stem": "SPICY : PEPPER", "options": ["hot : mouth", "cook : dinner", "garden : green", "salty : pretzel"], "answer": 3}, {"n": 13, "stem": "LULLABY : SLEEP", "options": ["song : voice", "baby : crib", "alarm : wake", "night : dark"], "answer": 2}, {"n": 14, "stem": "FLIMSY : STURDY", "options": ["break : bend", "weak : fragile", "dull : sharp", "paper : thin"], "answer": 2}, {"n": 15, "stem": "CREW : SAILORS", "options": ["cast : actors", "rope : knot", "ship : ocean", "captain : orders"], "answer": 0}, {"n": 16, "stem": "QUILT : WARMTH", "options": ["fan : coolness", "bed : sleep", "patch : cloth", "sew : thread"], "answer": 0}, {"n": 17, "stem": "PIT : PEACH", "options": ["skin : fuzzy", "juice : sweet", "core : pear", "tree : orchard"], "answer": 2}, {"n": 18, "stem": "SHORE : LAKE", "options": ["curb : street", "sand : wet", "boat : dock", "water : deep"], "answer": 0}, {"n": 19, "stem": "NUDGE : SHOVE", "options": ["gentle : kind", "tap : slam", "elbow : arm", "push : pull"], "answer": 1}, {"n": 20, "stem": "GLOBE : EARTH", "options": ["map : region", "spin : turn", "round : ball", "ocean : blue"], "answer": 0}, {"n": 21, "stem": "BOUQUET : FLOWERS", "options": ["vase : water", "stack : plates", "petal : soft", "garden : grow"], "answer": 1}, {"n": 22, "stem": "HOOD : COAT", "options": ["sleeve : shirt", "rain : wet", "button : warm", "zipper : metal"], "answer": 0}, {"n": 23, "stem": "DAIRY : MILK", "options": ["mill : flour", "cow : pasture", "bottle : glass", "cheese : yellow"], "answer": 0}, {"n": 24, "stem": "BLUNT : SHARP", "options": ["dim : bright", "knife : cut", "edge : blade", "tool : handle"], "answer": 0}, {"n": 25, "stem": "BUTCHER : MEAT", "options": ["knife : block", "steak : dinner", "grocer : produce", "apron : white"], "answer": 2}, {"n": 26, "stem": "PUDDLE : LAKE", "options": ["rain : storm", "twig : branch", "splash : jump", "water : wet"], "answer": 1}, {"n": 27, "stem": "SPIRE : CHURCH", "options": ["stone : old", "chimney : house", "window : glass", "bell : ring"], "answer": 1}, {"n": 28, "stem": "SQUAWK : GULL", "options": ["beach : sand", "wing : wide", "bray : donkey", "loud : noise"], "answer": 2}, {"n": 29, "stem": "DEW : GRASS", "options": ["morning : early", "water : drop", "lawn : green", "frost : windowpane"], "answer": 3}, {"n": 30, "stem": "QUARRY : STONE", "options": ["well : water", "mountain : tall", "dust : gray", "rock : heavy"], "answer": 0}, {"n": 31, "stem": "PLANK : DECK", "options": ["ship : sail", "wood : grain", "tile : roof", "nail : hammer"], "answer": 2}, {"n": 32, "stem": "PEEL : ORANGE", "options": ["shell : walnut", "tree : grove", "juice : glass", "fruit : sweet"], "answer": 0}, {"n": 33, "stem": "SIREN : AMBULANCE", "options": ["loud : noise", "horn : car", "red : light", "hospital : nurse"], "answer": 1}, {"n": 34, "stem": "LOYAL : FAITHFUL", "options": ["friend : trust", "promise : keep", "dog : owner", "brave : bold"], "answer": 3}, {"n": 35, "stem": "RAFT : FLOAT", "options": ["log : wood", "sled : slide", "paddle : row", "river : current"], "answer": 1}, {"n": 36, "stem": "FEAST : MEAL", "options": ["hungry : eat", "holiday : family", "mansion : house", "table : food"], "answer": 2}, {"n": 37, "stem": "CUFF : SLEEVE", "options": ["button : shirt", "hem : skirt", "cloth : cotton", "arm : elbow"], "answer": 1}, {"n": 38, "stem": "LANTERN : LIGHT", "options": ["camp : night", "handle : carry", "candle : wax", "furnace : heat"], "answer": 3}, {"n": 39, "stem": "GRAIN : SAND", "options": ["rock : hard", "beach : wide", "drop : water", "shovel : dig"], "answer": 2}, {"n": 40, "stem": "SCOUT : EXPLORE", "options": ["guard : protect", "badge : troop", "map : trail", "camp : tent"], "answer": 0}, {"n": 41, "stem": "CANYON : DEEP", "options": ["river : carve", "rock : layer", "echo : shout", "tower : tall"], "answer": 3}, {"n": 42, "stem": "THAW : FREEZE", "options": ["melt : harden", "spring : winter", "ice : water", "cold : warm"], "answer": 0}, {"n": 43, "stem": "WOOL : SHEEP", "options": ["sweater : knit", "shear : spring", "farm : field", "silk : silkworm"], "answer": 3}, {"n": 44, "stem": "AVALANCHE : SNOW", "options": ["mountain : steep", "rumble : loud", "winter : danger", "landslide : rock"], "answer": 3}, {"n": 45, "stem": "SPOTLESS : DIRTY", "options": ["shine : dull", "clean : scrub", "soap : water", "calm : stormy"], "answer": 3}, {"n": 46, "stem": "HAMMOCK : REST", "options": ["rope : tie", "ladder : climb", "tree : shade", "summer : nap"], "answer": 1}, {"n": 47, "stem": "COURSE : MEAL", "options": ["dinner : evening", "plate : dish", "inning : game", "chef : menu"], "answer": 2}, {"n": 48, "stem": "FEEBLE : WEAK", "options": ["old : young", "tidy : neat", "help : lift", "muscle : strong"], "answer": 1}, {"n": 49, "stem": "YARN : KNIT", "options": ["needle : point", "sweater : warm", "clay : mold", "wool : sheep"], "answer": 2}, {"n": 50, "stem": "LIGHTHOUSE : WARN", "options": ["rock : danger", "tower : tall", "sailor : sea", "beacon : shine"], "answer": 3}, {"n": 51, "stem": "SLENDER : THIN", "options": ["enormous : large", "wide : narrow", "tall : short", "reed : bend"], "answer": 0}, {"n": 52, "stem": "GUST : BREEZE", "options": ["kite : fly", "wind : air", "storm : cloud", "shout : whisper"], "answer": 3}, {"n": 53, "stem": "TRACTOR : FARM", "options": ["wheel : mud", "engine : loud", "plow : field", "crane : construction site"], "answer": 3}, {"n": 54, "stem": "RIPE : GREEN", "options": ["fruit : basket", "cooked : raw", "apple : red", "pick : eat"], "answer": 1}, {"n": 55, "stem": "MOSAIC : TILES", "options": ["color : bright", "quilt : patches", "art : wall", "glue : hold"], "answer": 1}]}, {"id": 4, "title": "SCAT Elementary Test 4", "questions": [{"n": 1, "stem": "FLUTE : WOODWIND", "options": ["trumpet : brass", "player : breath", "silver : shiny", "music : sound"], "answer": 0}, {"n": 2, "stem": "HINGE : DOOR", "options": ["handle : drawer", "swing : open", "metal : rust", "frame : wood"], "answer": 0}, {"n": 3, "stem": "TENTACLE : OCTOPUS", "options": ["ink : cloud", "eight : count", "ocean : deep", "wing : bat"], "answer": 3}, {"n": 4, "stem": "BRISK : SLUGGISH", "options": ["lively : dull", "walk : pace", "cool : morning", "quick : hurry"], "answer": 0}, {"n": 5, "stem": "HANGAR : AIRPLANES", "options": ["sky : cloud", "runway : long", "garage : cars", "pilot : cockpit"], "answer": 2}, {"n": 6, "stem": "BANDAGE : WOUND", "options": ["cloth : white", "hurt : cry", "patch : tire", "nurse : hospital"], "answer": 2}, {"n": 7, "stem": "TROWEL : GARDENER", "options": ["soil : dark", "flower : bloom", "spatula : cook", "metal : blade"], "answer": 2}, {"n": 8, "stem": "MURKY : CLEAR", "options": ["water : deep", "cloudy : sunny", "dirty : wash", "pond : mud"], "answer": 1}, {"n": 9, "stem": "THESAURUS : SYNONYMS", "options": ["writer : word", "cookbook : recipes", "paper : page", "shelf : book"], "answer": 1}, {"n": 10, "stem": "SILO : GRAIN", "options": ["farm : field", "barn : hay", "tall : round", "corn : yellow"], "answer": 1}, {"n": 11, "stem": "DRENCH : SPRINKLE", "options": ["rain : cloud", "hose : garden", "wet : damp", "flood : trickle"], "answer": 3}, {"n": 12, "stem": "WATCHMAKER : WATCH", "options": ["tick : second", "gear : tiny", "jeweler : ring", "time : late"], "answer": 2}, {"n": 13, "stem": "MARBLE : STATUE", "options": ["museum : art", "clay : pot", "stone : heavy", "carve : chisel"], "answer": 1}, {"n": 14, "stem": "SKATE : ICE", "options": ["blade : sharp", "rink : round", "winter : cold", "ski : snow"], "answer": 3}, {"n": 15, "stem": "MIGRATE : GEESE", "options": ["hibernate : bear", "flock : sky", "autumn : leaves", "south : warm"], "answer": 0}, {"n": 16, "stem": "MIGHTY : FEEBLE", "options": ["giant : tall", "lift : heavy", "strong : frail", "power : force"], "answer": 2}, {"n": 17, "stem": "DRUMSTICK : DRUM", "options": ["wood : hard", "bow : violin", "beat : rhythm", "band : march"], "answer": 1}, {"n": 18, "stem": "PARCHED : THIRSTY", "options": ["famished : hungry", "desert : sand", "drink : gulp", "dry : water"], "answer": 0}, {"n": 19, "stem": "CRATER : MOON", "options": ["rock : gray", "telescope : night", "deep : hole", "dune : desert"], "answer": 3}, {"n": 20, "stem": "APPRENTICE : MASTER", "options": ["shop : tool", "young : old", "student : professor", "learn : teach"], "answer": 2}, {"n": 21, "stem": "BROOK : RIVER", "options": ["path : highway", "fish : swim", "bank : muddy", "water : flow"], "answer": 0}, {"n": 22, "stem": "MEGAPHONE : VOICE", "options": ["crowd : cheer", "magnifier : image", "shout : loud", "cone : shape"], "answer": 1}, {"n": 23, "stem": "SNOWFLAKE : BLIZZARD", "options": ["raindrop : storm", "winter : cold", "shovel : path", "white : bright"], "answer": 0}, {"n": 24, "stem": "OBEDIENT : DEFIANT", "options": ["rule : follow", "willing : stubborn", "dog : trained", "listen : hear"], "answer": 1}, {"n": 25, "stem": "CANTEEN : WATER", "options": ["metal : dent", "thirst : drink", "hike : trail", "thermos : soup"], "answer": 3}, {"n": 26, "stem": "RUSTLE : LEAVES", "options": ["quiet : sound", "crackle : fire", "wind : blow", "autumn : brown"], "answer": 1}, {"n": 27, "stem": "PLUCK : GUITAR", "options": ["player : stage", "strike : drum", "string : tight", "music : loud"], "answer": 1}, {"n": 28, "stem": "ISLAND : WATER", "options": ["palm : sand", "oasis : desert", "shore : wave", "boat : sail"], "answer": 1}, {"n": 29, "stem": "KNOT : ROPE", "options": ["thick : strong", "sailor : hand", "dent : metal", "tie : tight"], "answer": 2}, {"n": 30, "stem": "HARSH : MILD", "options": ["wind : cold", "scold : praise", "shout : speak", "bitter : sweet"], "answer": 3}, {"n": 31, "stem": "YARN : SWEATER", "options": ["knit : needle", "warm : winter", "sheep : wool", "flour : cake"], "answer": 3}, {"n": 32, "stem": "MOIST : SOGGY", "options": ["warm : boiling", "cloth : towel", "water : wet", "rain : puddle"], "answer": 0}, {"n": 33, "stem": "KEEL : SAILBOAT", "options": ["axle : cart", "sail : wind", "water : deep", "wood : strong"], "answer": 0}, {"n": 34, "stem": "GLIMPSE : STARE", "options": ["eye : see", "look : glance", "nibble : devour", "window : view"], "answer": 2}, {"n": 35, "stem": "RECITE : POEM", "options": ["sing : song", "stage : actor", "book : read", "memory : line"], "answer": 0}, {"n": 36, "stem": "PREDATOR : PREY", "options": ["forest : hide", "lion : mane", "claw : sharp", "hunter : hunted"], "answer": 3}, {"n": 37, "stem": "FLICKER : CANDLE", "options": ["dark : room", "twinkle : star", "flame : orange", "wax : melt"], "answer": 1}, {"n": 38, "stem": "FREIGHT : TRAIN", "options": ["whistle : loud", "passengers : bus", "rail : long", "station : platform"], "answer": 1}, {"n": 39, "stem": "ELASTIC : STRETCH", "options": ["rubber : band", "snap : break", "tight : loose", "flammable : burn"], "answer": 3}, {"n": 40, "stem": "CRUMPLE : PAPER", "options": ["fold : neat", "shatter : glass", "trash : bin", "write : pen"], "answer": 1}, {"n": 41, "stem": "CABOOSE : TRAIN", "options": ["engine : front", "track : steel", "stern : ship", "red : paint"], "answer": 2}, {"n": 42, "stem": "PRAISE : SCOLD", "options": ["teacher : grade", "kind : word", "clap : cheer", "reward : punish"], "answer": 3}, {"n": 43, "stem": "EASEL : CANVAS", "options": ["tripod : camera", "paint : color", "artist : studio", "brush : bristle"], "answer": 0}, {"n": 44, "stem": "SOOT : CHIMNEY", "options": ["dust : shelf", "fire : warm", "black : dark", "smoke : rise"], "answer": 0}, {"n": 45, "stem": "CRAWL : WALK", "options": ["knee : sore", "slow : fast", "babble : speak", "baby : floor"], "answer": 2}, {"n": 46, "stem": "ANTHOLOGY : POEMS", "options": ["poet : write", "cover : title", "album : photographs", "shelf : row"], "answer": 2}, {"n": 47, "stem": "HUMID : ARID", "options": ["rain : desert", "air : dry", "summer : hot", "damp : parched"], "answer": 3}, {"n": 48, "stem": "SCALPEL : SURGEON", "options": ["gavel : judge", "cut : heal", "hospital : white", "blade : thin"], "answer": 0}, {"n": 49, "stem": "FLURRY : SNOW", "options": ["winter : gray", "flake : white", "sprinkle : rain", "shovel : walk"], "answer": 2}, {"n": 50, "stem": "VETERAN : ROOKIE", "options": ["army : soldier", "expert : beginner", "skill : practice", "medal : earn"], "answer": 1}, {"n": 51, "stem": "MEADOW : GRASS", "options": ["field : wide", "cow : graze", "flower : bloom", "marsh : reeds"], "answer": 3}, {"n": 52, "stem": "POLISH : SHINE", "options": ["sharpen : edge", "cloth : rub", "clean : wash", "silver : dull"], "answer": 0}, {"n": 53, "stem": "BAIT : FISH", "options": ["hook : line", "worm : wriggle", "trap : mouse", "water : deep"], "answer": 2}, {"n": 54, "stem": "WHIRL : SPIN", "options": ["wheel : turn", "dance : music", "leap : jump", "dizzy : fall"], "answer": 2}, {"n": 55, "stem": "CRESCENT : MOON", "options": ["star : point", "night : dark", "shape : curve", "sliver : pie"], "answer": 3}]}, {"id": 5, "title": "SCAT Elementary Test 5", "questions": [{"n": 1, "stem": "WALRUS : TUSKS", "options": ["deer : antlers", "blubber : thick", "swim : dive", "ocean : ice"], "answer": 0}, {"n": 2, "stem": "SCAMPER : SQUIRREL", "options": ["slither : snake", "quick : fast", "nut : acorn", "tree : climb"], "answer": 0}, {"n": 3, "stem": "GRUMBLE : COMPLAIN", "options": ["angry : mood", "noise : loud", "frown : face", "chuckle : laugh"], "answer": 3}, {"n": 4, "stem": "PRONG : FORK", "options": ["eat : dinner", "leg : chair", "metal : shiny", "spoon : soup"], "answer": 1}, {"n": 5, "stem": "NURSERY : PLANTS", "options": ["soil : bag", "green : leaf", "bakery : bread", "garden : water"], "answer": 2}, {"n": 6, "stem": "SCALDING : WARM", "options": ["hot : stove", "frigid : cool", "burn : skin", "kettle : steam"], "answer": 1}, {"n": 7, "stem": "JOCKEY : HORSE", "options": ["driver : car", "saddle : leather", "race : track", "small : light"], "answer": 0}, {"n": 8, "stem": "PLUME : PEACOCK", "options": ["tail : spread", "mane : lion", "feather : soft", "bird : color"], "answer": 1}, {"n": 9, "stem": "STITCH : TEAR", "options": ["patch : hole", "cloth : rip", "sew : mend", "needle : thread"], "answer": 0}, {"n": 10, "stem": "DUNE : DESERT", "options": ["sand : hot", "wave : ocean", "camel : hump", "wind : blow"], "answer": 1}, {"n": 11, "stem": "WICKER : BASKET", "options": ["straw : dry", "weave : tight", "handle : carry", "leather : belt"], "answer": 3}, {"n": 12, "stem": "RETREAT : ADVANCE", "options": ["army : march", "back : forward", "withdraw : approach", "flee : run"], "answer": 2}, {"n": 13, "stem": "FILE : SMOOTH", "options": ["hammer : flatten", "work : bench", "tool : metal", "rough : edge"], "answer": 0}, {"n": 14, "stem": "OUTLINE : ESSAY", "options": ["idea : think", "paper : blank", "blueprint : house", "pencil : write"], "answer": 2}, {"n": 15, "stem": "SKUNK : SPRAY", "options": ["stripe : white", "forest : night", "turtle : shell", "smell : strong"], "answer": 2}, {"n": 16, "stem": "BARREN : FERTILE", "options": ["rock : soil", "bare : lush", "desert : sand", "grow : plant"], "answer": 1}, {"n": 17, "stem": "KETTLE : WHISTLE", "options": ["clock : chime", "stove : hot", "spout : pour", "water : boil"], "answer": 0}, {"n": 18, "stem": "NET : FISH", "options": ["trap : rabbit", "boat : sea", "mesh : rope", "catch : hold"], "answer": 0}, {"n": 19, "stem": "FOUNDATION : HOUSE", "options": ["builder : plan", "root : tree", "brick : wall", "ground : dig"], "answer": 1}, {"n": 20, "stem": "SOB : WEEP", "options": ["shout : holler", "sad : cry", "tear : cheek", "eye : wet"], "answer": 0}, {"n": 21, "stem": "COURT : TENNIS", "options": ["player : score", "rink : hockey", "net : high", "racket : swing"], "answer": 1}, {"n": 22, "stem": "SCOOP : ICE CREAM", "options": ["cone : hold", "wedge : cheese", "spoon : dish", "cold : sweet"], "answer": 1}, {"n": 23, "stem": "BRAID : HAIR", "options": ["long : short", "ribbon : tie", "comb : brush", "weave : yarn"], "answer": 3}, {"n": 24, "stem": "CHEER : DELIGHT", "options": ["clap : hand", "smile : face", "crowd : loud", "sigh : relief"], "answer": 3}, {"n": 25, "stem": "PLATEAU : FLAT", "options": ["cliff : steep", "high : low", "rock : hard", "hike : long"], "answer": 0}, {"n": 26, "stem": "RIPEN : FRUIT", "options": ["tree : branch", "sun : warm", "pick : basket", "harden : cement"], "answer": 3}, {"n": 27, "stem": "QUIVER : ARROWS", "options": ["bow : wood", "case : violin", "archer : steady", "target : aim"], "answer": 1}, {"n": 28, "stem": "THUNDER : LIGHTNING", "options": ["rain : wet", "storm : cloud", "echo : shout", "loud : bright"], "answer": 2}, {"n": 29, "stem": "GUIDE : TOURIST", "options": ["camera : photo", "map : trail", "city : visit", "shepherd : flock"], "answer": 3}, {"n": 30, "stem": "RIGID : FLEXIBLE", "options": ["stiff : bendy", "straight : line", "hold : firm", "steel : bar"], "answer": 0}, {"n": 31, "stem": "PANTRY : FOOD", "options": ["kitchen : cook", "shelf : wood", "closet : clothes", "door : shut"], "answer": 2}, {"n": 32, "stem": "BUCKLE : BELT", "options": ["waist : middle", "leather : strap", "metal : clasp", "zipper : jacket"], "answer": 3}, {"n": 33, "stem": "GANDER : GOOSE", "options": ["bull : cattle", "feather : white", "honk : loud", "pond : swim"], "answer": 0}, {"n": 34, "stem": "LATCH : GATE", "options": ["lock : door", "fence : yard", "open : swing", "metal : cold"], "answer": 0}, {"n": 35, "stem": "BOUND : LEAP", "options": ["jump : high", "rabbit : hop", "dash : sprint", "spring : coil"], "answer": 2}, {"n": 36, "stem": "SHRED : PAPER", "options": ["trash : bin", "tiny : piece", "scissors : cut", "splinter : wood"], "answer": 3}, {"n": 37, "stem": "METRONOME : TEMPO", "options": ["piano : play", "clock : hours", "music : note", "tick : steady"], "answer": 1}, {"n": 38, "stem": "MAST : SAILBOAT", "options": ["wing : airplane", "tall : pole", "sea : wind", "rope : rigging"], "answer": 0}, {"n": 39, "stem": "PASTURE : GRAZING", "options": ["grass : green", "fence : post", "track : racing", "cow : milk"], "answer": 2}, {"n": 40, "stem": "THREAD : FABRIC", "options": ["cloth : soft", "needle : sharp", "strand : rope", "sew : stitch"], "answer": 2}, {"n": 41, "stem": "ELDER : YOUNGSTER", "options": ["family : tree", "wise : old", "ancestor : descendant", "age : year"], "answer": 2}, {"n": 42, "stem": "DIM : BRIGHTEN", "options": ["light : lamp", "lower : raise", "shade : pull", "dark : night"], "answer": 1}, {"n": 43, "stem": "PROCESSION : PARADE", "options": ["flag : wave", "gathering : crowd", "street : crowd", "band : march"], "answer": 1}, {"n": 44, "stem": "AWNING : SHADE", "options": ["cloth : stripe", "store : front", "fence : safety", "window : glass"], "answer": 2}, {"n": 45, "stem": "SCAR : WOUND", "options": ["cut : deep", "skin : heal", "bandage : cover", "dent : collision"], "answer": 3}, {"n": 46, "stem": "RUST : IRON", "options": ["red : brown", "metal : gate", "mold : bread", "water : drip"], "answer": 2}, {"n": 47, "stem": "POD : PEAS", "options": ["green : fresh", "split : open", "garden : row", "shell : nuts"], "answer": 3}, {"n": 48, "stem": "SKYLINE : CITY", "options": ["street : busy", "night : light", "building : tall", "profile : face"], "answer": 3}, {"n": 49, "stem": "FEEDER : BIRDS", "options": ["trough : pigs", "wing : flutter", "yard : garden", "seed : scatter"], "answer": 0}, {"n": 50, "stem": "TAPESTRY : THREADS", "options": ["wall : hang", "puzzle : pieces", "color : rich", "weaver : loom"], "answer": 1}, {"n": 51, "stem": "LABEL : JAR", "options": ["shelf : row", "glue : stick", "title : book", "paper : small"], "answer": 2}, {"n": 52, "stem": "WEDGE : SPLIT", "options": ["thin : end", "screw : fasten", "log : wood", "axe : handle"], "answer": 1}, {"n": 53, "stem": "DOZE : SLUMBER", "options": ["dream : night", "pillow : head", "nibble : feast", "nap : short"], "answer": 2}, {"n": 54, "stem": "PALETTE : PAINTS", "options": ["easel : stand", "artist : smock", "brush : bristle", "tray : dishes"], "answer": 3}, {"n": 55, "stem": "DESSERT : MEAL", "options": ["dinner : plate", "cake : sweet", "sugar : spoon", "finale : concert"], "answer": 3}]}];
+
+/* ---------- state: answers[sectionId][questionIndex] = chosen option index ---------- */
+const STORE_KEY = 'scat-elementary-progress-v1';
+let state = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+function sec(id){ return DATA.find(s => s.id === id); }
+function ans(id){ return state[id] || (state[id] = {}); }
+
+function stats(id){
+  const s = sec(id), a = state[id] || {};
+  let done = 0, right = 0;
+  s.questions.forEach((q, i) => { if (a[i] !== undefined){ done++; if (a[i] === q.answer) right++; } });
+  return { done, right, total: s.questions.length, pct: Math.round(right / s.questions.length * 100) };
+}
+
+/* ---------- Table of contents ---------- */
+function renderToc(){
+  document.getElementById('tocList').innerHTML = DATA.map(s => {
+    const st = stats(s.id);
+    return `<div class="toc-card">
+      <div class="toc-main" onclick="openSection(${s.id})">
+        <div class="toc-title">${s.title}</div>
+        <div class="bar"><i style="width:${st.pct}%"></i></div>
+        <div class="toc-stats">${st.right} / ${st.total} correct &middot; ${st.done} answered</div>
+      </div>
+      <div class="pct">${st.pct}%<br><small>correct</small></div>
+      <button class="btn-primary" onclick="openSection(${s.id})">Start</button>
+      <button class="btn-reset" onclick="resetSection(${s.id})">Reset</button>
+    </div>`;
+  }).join('');
+  let r = 0, d = 0, t = 0;
+  DATA.forEach(s => { const st = stats(s.id); r += st.right; d += st.done; t += st.total; });
+  document.getElementById('grandPct').textContent = Math.round(r / t * 100) + '%';
+  document.getElementById('grandInfo').innerHTML = `overall &mdash; ${r} / ${t} correct, ${d} answered`;
+}
+
+function resetSection(id){
+  if (event) event.stopPropagation();
+  if (!confirm('Reset all answers in Section ' + id + '?')) return;
+  delete state[id]; save(); renderToc();
+}
+function resetAll(){
+  if (!confirm('Reset every section?')) return;
+  state = {}; save(); renderToc();
+}
+function resetCurrent(){
+  if (!confirm('Reset all answers in Section ' + cur.id + '?')) return;
+  delete state[cur.id]; save(); cur.i = 0; renderQ();
+}
+
+/* ---------- Quiz ---------- */
+let cur = { id: null, i: 0 };
+function openSection(id){
+  if (event) event.stopPropagation();
+  cur.id = id;
+  const a = state[id] || {};
+  const qs = sec(id).questions;
+  let first = qs.findIndex((q, i) => a[i] === undefined);   // resume at first unanswered
+  cur.i = first === -1 ? 0 : first;
+  document.getElementById('tocView').classList.add('hidden');
+  document.getElementById('quizView').classList.remove('hidden');
+  renderQ();
+}
+function goToc(){
+  document.getElementById('quizView').classList.add('hidden');
+  document.getElementById('tocView').classList.remove('hidden');
+  renderToc();
+  window.scrollTo(0, 0);
+}
+
+function renderQ(){
+  const s = sec(cur.id), q = s.questions[cur.i], a = ans(cur.id), chosen = a[cur.i];
+  const st = stats(cur.id);
+  document.getElementById('crumb').innerHTML =
+    `${s.title} &middot; ${st.right}/${st.total} correct (${st.pct}%)`;
+  document.getElementById('qbar').style.width = ((cur.i + 1) / st.total * 100) + '%';
+  document.getElementById('qnum').textContent = `Question ${q.n} of ${st.total}`;
+  document.getElementById('stem').textContent = q.stem;
+
+  document.getElementById('opts').innerHTML = q.options.map((o, i) => {
+    let cls = '';
+    if (chosen !== undefined){
+      if (i === q.answer) cls = ' correct';
+      else if (i === chosen) cls = ' wrong';
+    }
+    return `<button class="opt${cls}" ${chosen !== undefined ? 'disabled' : ''} onclick="choose(${i})">
+      <span class="radio"></span><span class="letter">${'ABCD'[i]}</span><span>${o}</span></button>`;
+  }).join('');
+
+  const v = document.getElementById('verdict');
+  if (chosen === undefined){
+    v.className = 'verdict';
+    v.innerHTML = '';
+  } else if (chosen === q.answer){
+    v.className = 'verdict show good';
+    v.innerHTML = '✓ 答案正确 &nbsp;Correct!';
+  } else {
+    v.className = 'verdict show bad';
+    v.innerHTML = `✗ 答案错误 &nbsp;Incorrect
+      <span class="note">Correct answer: <b>${'ABCD'[q.answer]}. ${q.options[q.answer]}</b></span>`;
+  }
+
+  document.getElementById('prevBtn').disabled = cur.i === 0;
+  document.getElementById('nextBtn').textContent = cur.i === st.total - 1 ? 'Finish →' : 'Next →';
+  document.getElementById('navInfo').textContent = `${cur.i + 1} / ${st.total}`;
+}
+
+function choose(i){
+  const a = ans(cur.id);
+  if (a[cur.i] !== undefined) return;   // one shot per question
+  a[cur.i] = i;
+  save();
+  renderQ();
+}
+
+function move(d){
+  const total = sec(cur.id).questions.length;
+  const n = cur.i + d;
+  if (n < 0) return;
+  if (n >= total){ goToc(); return; }
+  cur.i = n;
+  renderQ();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('quizView').classList.contains('hidden')) return;
+  if (e.key === 'ArrowRight') move(1);
+  else if (e.key === 'ArrowLeft') move(-1);
+  else if ('1234'.includes(e.key)) choose(+e.key - 1);
+  else if ('abcdABCD'.includes(e.key)) choose('abcd'.indexOf(e.key.toLowerCase()));
+});
+
+renderToc();
+</script>
+</body>
+</html>
